@@ -34,6 +34,8 @@ departure of both stops together, soonest first, as many as fit.
 - A departure that runs a minute or more late gets "+2" behind where it goes. Turn **Show delays** off to leave that
   out. A cancelled trip says so in place of its time and is never counted as your next departure.
 - When Transitous does not answer, the tile keeps the last times it had and says they may be old.
+- The list of lines and directions shows the lines of the stop's next 20 departures. A line that runs rarely may be
+  missing from it for a while: open the list again later.
 - The tile looks at the next 20 departures of each stop. At a large station where your line leaves rarely, it may
   show fewer of yours than fit.
 - Works on every board, the CYD included.
