@@ -1,0 +1,112 @@
+# What tools/preview.py shows (docs/PREVIEW.md of tessera-plugins): real Transitous answers of two Berlin stops, a
+# U-Bahn station and a bus stop, recorded on 30 December 2026 and trimmed to what the map reads. The moments are made
+# from the time of the render ("{now+4m}"), so the countdown never runs out. One U7 to Rudow is cancelled, to show it.
+tiles:
+  # The school run: the U7 to Rudow from the U-Bahn, five minutes' walk, and the M41 to the Hauptbahnhof from the bus
+  # stop in front of the door, in one list.
+  - tile: next
+    name: School
+    options:
+      stop: {"value": "de-VBB_de:11000:900078101", "label": "U Hermannplatz (Berlin)"}
+      lines: [{"value": "U7 0", "label": "U7 · U Rudow (Berlin)"}]
+      walk: 5
+      stop_2: {"value": "de-VBB_de:11000:900075103::1", "label": "Sonnenallee/Pannierstr. (Berlin)"}
+      lines_2: [{"value": "M41 0", "label": "M41 · S+U Hauptbahnhof"}]
+      walk_2: 1
+  # One stop, every line and direction: the longest destinations and the cancelled trip.
+  - tile: next
+    name: Hermannplatz
+    options: { stop: {"value": "de-VBB_de:11000:900078101", "label": "U Hermannplatz (Berlin)"} }
+    sizes: [1x1, 2x2, full]
+  # A bus stop alone, with delays.
+  - tile: next
+    name: Bus stop
+    options: { stop: {"value": "de-VBB_de:11000:900075103::1", "label": "Sonnenallee/Pannierstr. (Berlin)"}, walk: 1 }
+    sizes: [2x1, 3x2]
+    answers:
+      departures:
+        stopTimes:
+          - {"routeShortName": "M29", "directionId": "0", "headsign": "U Hermannplatz", "cancelled": false, "place": {"departure": "{now+1m}", "scheduledDeparture": "{now+2m}"}}
+          - {"routeShortName": "M29", "directionId": "0", "headsign": "U Hermannplatz", "cancelled": false, "place": {"departure": "{now+1m}", "scheduledDeparture": "{now+-3m}"}}
+          - {"routeShortName": "171", "directionId": "0", "headsign": "S Schönefeld", "cancelled": false, "place": {"departure": "{now+4m}", "scheduledDeparture": "{now+4m}"}}
+          - {"routeShortName": "M29", "directionId": "1", "headsign": "Grunewald, Roseneck", "cancelled": false, "place": {"departure": "{now+4m}", "scheduledDeparture": "{now+4m}"}}
+          - {"routeShortName": "M41", "directionId": "0", "headsign": "S+U Hauptbahnhof", "cancelled": false, "place": {"departure": "{now+4m}", "scheduledDeparture": "{now+3m}"}}
+          - {"routeShortName": "194", "directionId": "0", "headsign": "S Friedrichsfelde Ost", "cancelled": false, "place": {"departure": "{now+5m}", "scheduledDeparture": "{now+5m}"}}
+          - {"routeShortName": "194", "directionId": "1", "headsign": "U Hermannplatz", "cancelled": false, "place": {"departure": "{now+5m}", "scheduledDeparture": "{now+7m}"}}
+          - {"routeShortName": "171", "directionId": "1", "headsign": "U Hermannplatz", "cancelled": false, "place": {"departure": "{now+6m}", "scheduledDeparture": "{now+8m}"}}
+          - {"routeShortName": "M29", "directionId": "0", "headsign": "U Hermannplatz", "cancelled": false, "place": {"departure": "{now+6m}", "scheduledDeparture": "{now+7m}"}}
+          - {"routeShortName": "M41", "directionId": "1", "headsign": "Sonnenallee/Baumschulenstr.", "cancelled": false, "place": {"departure": "{now+7m}", "scheduledDeparture": "{now+3m}"}}
+          - {"routeShortName": "M41", "directionId": "0", "headsign": "U Hallesches Tor", "cancelled": false, "place": {"departure": "{now+7m}", "scheduledDeparture": "{now+8m}"}}
+          - {"routeShortName": "M29", "directionId": "1", "headsign": "U Wittenbergplatz", "cancelled": false, "place": {"departure": "{now+9m}", "scheduledDeparture": "{now+9m}"}}
+          - {"routeShortName": "M29", "directionId": "0", "headsign": "U Hermannplatz", "cancelled": false, "place": {"departure": "{now+10m}", "scheduledDeparture": "{now+12m}"}}
+          - {"routeShortName": "M29", "directionId": "1", "headsign": "Grunewald, Roseneck", "cancelled": false, "place": {"departure": "{now+14m}", "scheduledDeparture": "{now+14m}"}}
+          - {"routeShortName": "194", "directionId": "0", "headsign": "Marzahn, Helene-Weigel-Platz", "cancelled": false, "place": {"departure": "{now+15m}", "scheduledDeparture": "{now+15m}"}}
+          - {"routeShortName": "194", "directionId": "1", "headsign": "U Hermannplatz", "cancelled": false, "place": {"departure": "{now+15m}", "scheduledDeparture": "{now+17m}"}}
+          - {"routeShortName": "M41", "directionId": "0", "headsign": "S+U Hauptbahnhof", "cancelled": false, "place": {"departure": "{now+15m}", "scheduledDeparture": "{now+13m}"}}
+          - {"routeShortName": "M41", "directionId": "1", "headsign": "Sonnenallee/Baumschulenstr.", "cancelled": false, "place": {"departure": "{now+17m}", "scheduledDeparture": "{now+8m}"}}
+          - {"routeShortName": "M41", "directionId": "1", "headsign": "Sonnenallee/Baumschulenstr.", "cancelled": false, "place": {"departure": "{now+18m}", "scheduledDeparture": "{now+18m}"}}
+          - {"routeShortName": "M41", "directionId": "0", "headsign": "U Hallesches Tor", "cancelled": false, "place": {"departure": "{now+18m}", "scheduledDeparture": "{now+18m}"}}
+  - tile: next
+    name: No departures
+    options: { stop: {"value": "de-VBB_de:11000:900078101", "label": "U Hermannplatz (Berlin)"} }
+    sizes: [1x1, 2x1]
+    answers: { departures: { stopTimes: [] } }
+  - tile: next
+    name: No answer
+    options: { stop: {"value": "de-VBB_de:11000:900078101", "label": "U Hermannplatz (Berlin)"} }
+    sizes: [2x1]
+    data: { wait: failed }
+  - tile: next
+    name: New tile
+    sizes: [1x1]
+
+answers:
+  # The first stop's departures, the tile's own data: U Hermannplatz.
+  departures:
+    stopTimes:
+      - {"routeShortName": "U7", "directionId": "0", "headsign": "U Rudow (Berlin)", "cancelled": false, "place": {"departure": "{now+1m}", "scheduledDeparture": "{now+1m}"}}
+      - {"routeShortName": "U8", "directionId": "1", "headsign": "S+U Wittenau (Berlin)", "cancelled": false, "place": {"departure": "{now+2m}", "scheduledDeparture": "{now+2m}"}}
+      - {"routeShortName": "U7", "directionId": "1", "headsign": "S+U Rathaus Spandau (Berlin)", "cancelled": false, "place": {"departure": "{now+3m}", "scheduledDeparture": "{now+3m}"}}
+      - {"routeShortName": "U8", "directionId": "0", "headsign": "S+U Hermannstr. (Berlin)", "cancelled": false, "place": {"departure": "{now+4m}", "scheduledDeparture": "{now+3m}"}}
+      - {"routeShortName": "U7", "directionId": "0", "headsign": "U Rudow (Berlin)", "cancelled": true, "place": {"departure": "{now+6m}", "scheduledDeparture": "{now+6m}"}}
+      - {"routeShortName": "U8", "directionId": "1", "headsign": "S+U Wittenau (Berlin)", "cancelled": false, "place": {"departure": "{now+7m}", "scheduledDeparture": "{now+7m}"}}
+      - {"routeShortName": "U7", "directionId": "1", "headsign": "S+U Rathaus Spandau (Berlin)", "cancelled": false, "place": {"departure": "{now+8m}", "scheduledDeparture": "{now+8m}"}}
+      - {"routeShortName": "U7", "directionId": "0", "headsign": "U Rudow (Berlin)", "cancelled": false, "place": {"departure": "{now+11m}", "scheduledDeparture": "{now+11m}"}}
+      - {"routeShortName": "U8", "directionId": "0", "headsign": "S+U Hermannstr. (Berlin)", "cancelled": false, "place": {"departure": "{now+11m}", "scheduledDeparture": "{now+8m}"}}
+      - {"routeShortName": "U8", "directionId": "1", "headsign": "S+U Wittenau (Berlin)", "cancelled": false, "place": {"departure": "{now+12m}", "scheduledDeparture": "{now+12m}"}}
+      - {"routeShortName": "U7", "directionId": "1", "headsign": "S+U Rathaus Spandau (Berlin)", "cancelled": false, "place": {"departure": "{now+13m}", "scheduledDeparture": "{now+13m}"}}
+      - {"routeShortName": "U8", "directionId": "0", "headsign": "S+U Hermannstr. (Berlin)", "cancelled": false, "place": {"departure": "{now+14m}", "scheduledDeparture": "{now+13m}"}}
+      - {"routeShortName": "U7", "directionId": "0", "headsign": "U Rudow (Berlin)", "cancelled": false, "place": {"departure": "{now+16m}", "scheduledDeparture": "{now+16m}"}}
+      - {"routeShortName": "U8", "directionId": "1", "headsign": "S+U Wittenau (Berlin)", "cancelled": false, "place": {"departure": "{now+17m}", "scheduledDeparture": "{now+17m}"}}
+      - {"routeShortName": "U7", "directionId": "1", "headsign": "S+U Rathaus Spandau (Berlin)", "cancelled": false, "place": {"departure": "{now+18m}", "scheduledDeparture": "{now+18m}"}}
+      - {"routeShortName": "171", "directionId": "0", "headsign": "S Schönefeld", "cancelled": false, "place": {"departure": "{now+20m}", "scheduledDeparture": "{now+20m}"}}
+      - {"routeShortName": "U7", "directionId": "0", "headsign": "U Rudow (Berlin)", "cancelled": false, "place": {"departure": "{now+21m}", "scheduledDeparture": "{now+21m}"}}
+      - {"routeShortName": "U8", "directionId": "0", "headsign": "S+U Hermannstr. (Berlin)", "cancelled": false, "place": {"departure": "{now+21m}", "scheduledDeparture": "{now+18m}"}}
+      - {"routeShortName": "U8", "directionId": "1", "headsign": "S+U Wittenau (Berlin)", "cancelled": false, "place": {"departure": "{now+22m}", "scheduledDeparture": "{now+22m}"}}
+      - {"routeShortName": "U7", "directionId": "1", "headsign": "S+U Rathaus Spandau (Berlin)", "cancelled": false, "place": {"departure": "{now+23m}", "scheduledDeparture": "{now+23m}"}}
+  # The second stop's, asked by the screen: one answer per stop it asks with.
+  departures_2:
+    "stop=de-VBB_de:11000:900075103::1":
+      stopTimes:
+        - {"routeShortName": "M29", "directionId": "0", "headsign": "U Hermannplatz", "cancelled": false, "place": {"departure": "{now+1m}", "scheduledDeparture": "{now+2m}"}}
+        - {"routeShortName": "M29", "directionId": "0", "headsign": "U Hermannplatz", "cancelled": false, "place": {"departure": "{now+1m}", "scheduledDeparture": "{now+-3m}"}}
+        - {"routeShortName": "171", "directionId": "0", "headsign": "S Schönefeld", "cancelled": false, "place": {"departure": "{now+4m}", "scheduledDeparture": "{now+4m}"}}
+        - {"routeShortName": "M29", "directionId": "1", "headsign": "Grunewald, Roseneck", "cancelled": false, "place": {"departure": "{now+4m}", "scheduledDeparture": "{now+4m}"}}
+        - {"routeShortName": "M41", "directionId": "0", "headsign": "S+U Hauptbahnhof", "cancelled": false, "place": {"departure": "{now+4m}", "scheduledDeparture": "{now+3m}"}}
+        - {"routeShortName": "194", "directionId": "0", "headsign": "S Friedrichsfelde Ost", "cancelled": false, "place": {"departure": "{now+5m}", "scheduledDeparture": "{now+5m}"}}
+        - {"routeShortName": "194", "directionId": "1", "headsign": "U Hermannplatz", "cancelled": false, "place": {"departure": "{now+5m}", "scheduledDeparture": "{now+7m}"}}
+        - {"routeShortName": "171", "directionId": "1", "headsign": "U Hermannplatz", "cancelled": false, "place": {"departure": "{now+6m}", "scheduledDeparture": "{now+8m}"}}
+        - {"routeShortName": "M29", "directionId": "0", "headsign": "U Hermannplatz", "cancelled": false, "place": {"departure": "{now+6m}", "scheduledDeparture": "{now+7m}"}}
+        - {"routeShortName": "M41", "directionId": "1", "headsign": "Sonnenallee/Baumschulenstr.", "cancelled": false, "place": {"departure": "{now+7m}", "scheduledDeparture": "{now+3m}"}}
+        - {"routeShortName": "M41", "directionId": "0", "headsign": "U Hallesches Tor", "cancelled": false, "place": {"departure": "{now+7m}", "scheduledDeparture": "{now+8m}"}}
+        - {"routeShortName": "M29", "directionId": "1", "headsign": "U Wittenbergplatz", "cancelled": false, "place": {"departure": "{now+9m}", "scheduledDeparture": "{now+9m}"}}
+        - {"routeShortName": "M29", "directionId": "0", "headsign": "U Hermannplatz", "cancelled": false, "place": {"departure": "{now+10m}", "scheduledDeparture": "{now+12m}"}}
+        - {"routeShortName": "M29", "directionId": "1", "headsign": "Grunewald, Roseneck", "cancelled": false, "place": {"departure": "{now+14m}", "scheduledDeparture": "{now+14m}"}}
+        - {"routeShortName": "194", "directionId": "0", "headsign": "Marzahn, Helene-Weigel-Platz", "cancelled": false, "place": {"departure": "{now+15m}", "scheduledDeparture": "{now+15m}"}}
+        - {"routeShortName": "194", "directionId": "1", "headsign": "U Hermannplatz", "cancelled": false, "place": {"departure": "{now+15m}", "scheduledDeparture": "{now+17m}"}}
+        - {"routeShortName": "M41", "directionId": "0", "headsign": "S+U Hauptbahnhof", "cancelled": false, "place": {"departure": "{now+15m}", "scheduledDeparture": "{now+13m}"}}
+        - {"routeShortName": "M41", "directionId": "1", "headsign": "Sonnenallee/Baumschulenstr.", "cancelled": false, "place": {"departure": "{now+17m}", "scheduledDeparture": "{now+8m}"}}
+        - {"routeShortName": "M41", "directionId": "1", "headsign": "Sonnenallee/Baumschulenstr.", "cancelled": false, "place": {"departure": "{now+18m}", "scheduledDeparture": "{now+18m}"}}
+        - {"routeShortName": "M41", "directionId": "0", "headsign": "U Hallesches Tor", "cancelled": false, "place": {"departure": "{now+18m}", "scheduledDeparture": "{now+18m}"}}
+
+time_zone: Europe/Berlin

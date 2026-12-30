@@ -1,0 +1,67 @@
+# Departures
+
+A tile that shows when the next bus, tram, U-Bahn, S-Bahn or train leaves the stops near you, live, with the walk to
+each stop already taken off. One tile holds two stops, such as the U-Bahn station and the bus stop in front of your
+house, and shows only the lines and directions you choose: the ones the kids take to school, for instance.
+
+The times come from [Transitous](https://transitous.org), the free, community-run timetable service that the Home
+Assistant integration [Public Transport Departures](https://github.com/alex-jung/ha-departures) also reads. It covers
+Berlin (BVG and the rest of VBB) and many other regions of the world, and needs no account and no key.
+
+On a single cell the tile shows the next departure you can make, as big as the cell allows, with its line and
+destination above it and the two after it below. On a tile of two columns or more it is a departure board: one row per
+departure of both stops together, soonest first, as many as fit.
+
+## Set up
+
+1. Add the plugin to a screen in Tessera (Plugins, or the Plugins tab of the screen). The screen builds once.
+2. In Layout, place the **Next departure** tile from the library's Plugins group. Two columns wide gives a departure
+   board; one cell shows the next departure large.
+3. In the inspector, under **Stop**, type the name of your stop (such as *Hermannplatz*) and pick it from the list.
+   Search with the town when the name is common (*Hauptstraße Berlin*).
+4. Under **Lines and directions**, pick the ones you take. Each line is listed once per direction, with where it goes:
+   *U7 · U Rudow (Berlin)* and *U7 · S+U Rathaus Spandau (Berlin)*. Leave it empty to see every departure of the stop.
+5. Set **Walk to the stop** to the minutes you need. Departures you can no longer make are skipped.
+6. For a second stop, open **Second stop** and do the same there: its stop, its lines and directions, its walk.
+
+## Good to know
+
+- Tessera asks Transitous once a minute per stop, for every screen and tile together. The screen counts down on its own
+  clock in between: the next departure you can make to the second (12:05, then 0:42), the ones after it in minutes.
+- A direction is the line's own, not its last stop: a U7 to Rudow that ends early at Britz-Süd still shows when you
+  chose *U7 · U Rudow*.
+- A time an hour or more away is shown as a time of day; a departure that is due says "now".
+- A departure that runs a minute or more late gets "+2" behind where it goes. Turn **Show delays** off to leave that
+  out. A cancelled trip says so in place of its time and is never counted as your next departure.
+- When Transitous does not answer, the tile keeps the last times it had and says they may be old.
+- The tile looks at the next 20 departures of each stop. At a large station where your line leaves rarely, it may
+  show fewer of yours than fit.
+- Works on every board, the CYD included.
+
+## Privacy
+
+Tessera (the app in Home Assistant, not the screen) asks `api.transitous.org` for the stops you search for and the
+departures of the stops you chose. Transitous sees the address of your Home Assistant, those stop names and stop codes,
+and a note that the request comes from this plugin (its name, version and this page, as Transitous asks of every
+client). No key, account or personal data is sent. Transitous' own privacy statement:
+[transitous.org/privacy](https://transitous.org/privacy/).
+
+## Credits
+
+- **Max Gramser**, [tessera-plugins](https://github.com/MaxGramser/tessera-plugins) (MIT): this plugin started as his
+  `ov_departures` example, and its tools, docs and design rules made it. Parts of the tile are his, under his copyright
+  notice in LICENSE.
+- **Alex Jung**, [ha-departures](https://github.com/alex-jung/ha-departures) and
+  [ha-departures-card](https://github.com/alex-jung/ha-departures-card) (MIT): the idea, the choice of Transitous, and
+  what a departure row shows. No code was copied.
+- **Transitous** ([transitous.org](https://transitous.org)): the departures and the stop search. The data comes from
+  [its sources](https://transitous.org/sources/); for Berlin that is VBB Verkehrsverbund Berlin-Brandenburg (CC BY 4.0),
+  and the stop search uses OpenStreetMap (© OpenStreetMap contributors, ODbL).
+
+## How it works
+
+- `tessera-plugin.yaml`: the tile, its options, and the fetches the app carries out: the departures of each stop
+  (Transitous' `stoptimes`), the stop search (`geocode`), and a stop's lines and directions for the inspector's list.
+- `components/transit_departures/`: the ESPHome component that draws the tile, keeps the chosen lines and directions,
+  asks for the second stop's departures, and counts down.
+- `translations/`: the words on the screen (`screen`) and in the app (`app`), in English and German.

@@ -1,0 +1,34 @@
+{
+  "_meta": {
+    "name": "Deutsch"
+  },
+  "screen": {
+    "now": "jetzt",
+    "minutes": "{n} min",
+    "then": "dann {list}",
+    "none": "Keine Abfahrten",
+    "waiting": "Zeiten werden geholt",
+    "choose_stop": "Haltestelle wählen",
+    "failed": "Gerade keine Zeiten",
+    "old": "Zeiten evtl. veraltet",
+    "late": "+{n}",
+    "cancelled": "fällt aus"
+  },
+  "app": {
+    "name": "Abfahrten",
+    "summary": "Die nächsten Busse und Bahnen an ein oder zwei Haltestellen in deiner Nähe, live, nur deine Linien.",
+    "tile_name": "Nächste Abfahrt",
+    "tile_example": "U7 nach Rudow in 4 min",
+    "stop": "Haltestelle",
+    "stop_hint": "Namen eintippen, etwa Hermannplatz, und aus der Liste wählen.",
+    "lines": "Linien und Richtungen",
+    "lines_hint": "Wähle die, die du nimmst. Leer zeigt jede Abfahrt der Haltestelle.",
+    "walk": "Fußweg zur Haltestelle",
+    "walk_hint": "Abfahrten, die du nicht mehr schaffst, werden übersprungen.",
+    "second": "Zweite Haltestelle",
+    "stop_2": "Haltestelle",
+    "stop_2_hint": "Eine zweite Haltestelle auf derselben Tafel, etwa die Bushaltestelle neben der U-Bahn.",
+    "late": "Verspätung zeigen",
+    "late_hint": "Eine Abfahrt, die eine Minute oder mehr zu spät ist, bekommt \"+2\" hinter dem Ziel."
+  }
+}

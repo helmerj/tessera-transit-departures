@@ -1,0 +1,34 @@
+{
+  "_meta": {
+    "name": "English"
+  },
+  "screen": {
+    "now": "now",
+    "minutes": "{n} min",
+    "then": "then {list}",
+    "none": "No departures",
+    "waiting": "Asking for times",
+    "choose_stop": "Choose a stop",
+    "failed": "No times right now",
+    "old": "Times may be old",
+    "late": "+{n}",
+    "cancelled": "cancelled"
+  },
+  "app": {
+    "name": "Departures",
+    "summary": "The next buses and trains of one or two stops near you, live, only the lines and directions you take.",
+    "tile_name": "Next departure",
+    "tile_example": "U7 to Rudow in 4 min",
+    "stop": "Stop",
+    "stop_hint": "Type its name, such as Hermannplatz, and pick it from the list.",
+    "lines": "Lines and directions",
+    "lines_hint": "Pick the ones you take. Empty shows every departure of the stop.",
+    "walk": "Walk to the stop",
+    "walk_hint": "Departures you can no longer make are skipped.",
+    "second": "Second stop",
+    "stop_2": "Stop",
+    "stop_2_hint": "A second stop on the same board, such as the bus stop beside the U-Bahn.",
+    "late": "Show delays",
+    "late_hint": "A departure that runs a minute or more late gets \"+2\" behind where it goes."
+  }
+}
