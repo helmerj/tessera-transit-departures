@@ -22,7 +22,7 @@ departure of both stops together, soonest first, as many as fit.
 4. Under **Lines and directions**, pick the ones you take. Each line is listed once per direction, with where it goes:
    *U7 · U Rudow (Berlin)* and *U7 · S+U Rathaus Spandau (Berlin)*. Leave it empty to see every departure of the stop.
 5. Set **Walk to the stop** to the minutes you need. Departures you can no longer make are skipped.
-6. For a second stop, open **Second stop** and do the same there: its stop, its lines and directions, its walk.
+6. For a second stop, fill in **Second stop** below the first stop's settings in the same way: its stop, its lines and directions, its walk.
 
 ## Good to know
 

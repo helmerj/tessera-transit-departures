@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.2
+- The second stop is always shown in the tile's settings, under the first stop's, no longer in a folded section.
+
 ## 1.0.1
 - Fixed: the list of lines and directions stayed empty ("Nothing found"). It now lists the lines of the stop's next 20
   departures; open the list again later if a rare line is missing.

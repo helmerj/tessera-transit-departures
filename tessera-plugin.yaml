@@ -3,7 +3,7 @@
 # Started from ov_departures of MaxGramser/tessera-plugins (MIT); the data is Transitous', as the Home Assistant
 # integration "Public Transport Departures" (ha-departures) reads it.
 id: transit_departures
-version: 1.0.1
+version: 1.0.2
 api: "0.30"
 icon: bus
 maintainer: helmerj
@@ -34,9 +34,9 @@ tiles:
       - { id: stop, kind: choice, options_from: stops, search: true, label: stop, hint: stop_hint }
       - { id: lines, kind: choice, multiple: 12, options_from: lines, label: lines, hint: lines_hint }
       - { id: walk, kind: number, min: 0, max: 30, step: 1, unit: min, default: 0, label: walk, hint: walk_hint }
-      - { id: stop_2, kind: choice, options_from: stops, search: true, label: stop_2, hint: stop_2_hint, group: second }
-      - { id: lines_2, kind: choice, multiple: 12, options_from: lines_2, label: lines, hint: lines_hint, group: second }
-      - { id: walk_2, kind: number, min: 0, max: 30, step: 1, unit: min, default: 0, label: walk, hint: walk_hint, group: second }
+      - { id: stop_2, kind: choice, options_from: stops, search: true, label: stop_2, hint: stop_2_hint }
+      - { id: lines_2, kind: choice, multiple: 12, options_from: lines_2, label: lines_2, hint: lines_hint }
+      - { id: walk_2, kind: number, min: 0, max: 30, step: 1, unit: min, default: 0, label: walk_2, hint: walk_hint }
       - { id: late, kind: toggle, default: true, label: late, hint: late_hint }
 
 # Transitous asks every client to name itself with a version and a way to reach its maker.
@@ -45,7 +45,7 @@ fetch:
   # screen keeps the lines the person chose (a list is no value for `where`) and counts down on its own clock.
   - id: departures
     url: https://api.transitous.org/api/v5/stoptimes?stopId={stop}&n=20
-    headers: { User-Agent: "tessera-transit-departures/1.0.1 (+https://github.com/helmerj/tessera-transit-departures)" }
+    headers: { User-Agent: "tessera-transit-departures/1.0.2 (+https://github.com/helmerj/tessera-transit-departures)" }
     every: 60s
     map:
       items: "$.stopTimes[*]"
@@ -61,7 +61,7 @@ fetch:
   # The same for the second stop, asked by the screen once a minute with the stop the tile has (a tile has one data).
   - id: departures_2
     url: https://api.transitous.org/api/v5/stoptimes?stopId={stop}&n=20
-    headers: { User-Agent: "tessera-transit-departures/1.0.1 (+https://github.com/helmerj/tessera-transit-departures)" }
+    headers: { User-Agent: "tessera-transit-departures/1.0.2 (+https://github.com/helmerj/tessera-transit-departures)" }
     asked: [stop]
     every: 60s
     map:
@@ -78,7 +78,7 @@ fetch:
   # Stops by name, for the search in the inspector: "Hermannplatz" finds "U Hermannplatz (Berlin)".
   - id: stops
     url: https://api.transitous.org/api/v1/geocode?text={search}&type=STOP
-    headers: { User-Agent: "tessera-transit-departures/1.0.1 (+https://github.com/helmerj/tessera-transit-departures)" }
+    headers: { User-Agent: "tessera-transit-departures/1.0.2 (+https://github.com/helmerj/tessera-transit-departures)" }
     every: 1d
     map:
       items: "$[*]"
@@ -89,7 +89,7 @@ fetch:
   # about 2.2 KB in Transitous' answer, and the app takes at most 64 KB (n=100 made 221 KB, and an empty list).
   - id: lines
     url: https://api.transitous.org/api/v5/stoptimes?stopId={stop}&n=20
-    headers: { User-Agent: "tessera-transit-departures/1.0.1 (+https://github.com/helmerj/tessera-transit-departures)" }
+    headers: { User-Agent: "tessera-transit-departures/1.0.2 (+https://github.com/helmerj/tessera-transit-departures)" }
     every: 1h
     map:
       items: "$.stopTimes[*]"
@@ -97,7 +97,7 @@ fetch:
       label: [routeShortName, headsign]
   - id: lines_2
     url: https://api.transitous.org/api/v5/stoptimes?stopId={stop_2}&n=20
-    headers: { User-Agent: "tessera-transit-departures/1.0.1 (+https://github.com/helmerj/tessera-transit-departures)" }
+    headers: { User-Agent: "tessera-transit-departures/1.0.2 (+https://github.com/helmerj/tessera-transit-departures)" }
     every: 1h
     map:
       items: "$.stopTimes[*]"

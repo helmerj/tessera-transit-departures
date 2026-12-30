@@ -25,9 +25,10 @@
     "lines_hint": "Wähle die, die du nimmst. Leer zeigt jede Abfahrt der Haltestelle.",
     "walk": "Fußweg zur Haltestelle",
     "walk_hint": "Abfahrten, die du nicht mehr schaffst, werden übersprungen.",
-    "second": "Zweite Haltestelle",
-    "stop_2": "Haltestelle",
+    "stop_2": "Zweite Haltestelle",
     "stop_2_hint": "Eine zweite Haltestelle auf derselben Tafel, etwa die Bushaltestelle neben der U-Bahn.",
+    "lines_2": "Linien und Richtungen an der zweiten Haltestelle",
+    "walk_2": "Fußweg zur zweiten Haltestelle",
     "late": "Verspätung zeigen",
     "late_hint": "Eine Abfahrt, die eine Minute oder mehr zu spät ist, bekommt \"+2\" hinter dem Ziel."
   }

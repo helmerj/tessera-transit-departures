@@ -25,9 +25,10 @@
     "lines_hint": "Pick the ones you take. Empty shows every departure of the stop.",
     "walk": "Walk to the stop",
     "walk_hint": "Departures you can no longer make are skipped.",
-    "second": "Second stop",
-    "stop_2": "Stop",
+    "stop_2": "Second stop",
     "stop_2_hint": "A second stop on the same board, such as the bus stop beside the U-Bahn.",
+    "lines_2": "Lines and directions at the second stop",
+    "walk_2": "Walk to the second stop",
     "late": "Show delays",
     "late_hint": "A departure that runs a minute or more late gets \"+2\" behind where it goes."
   }
