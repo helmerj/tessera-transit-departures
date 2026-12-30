@@ -3,7 +3,7 @@
 # Started from ov_departures of MaxGramser/tessera-plugins (MIT); the data is Transitous', as the Home Assistant
 # integration "Public Transport Departures" (ha-departures) reads it.
 id: transit_departures
-version: 1.0.2
+version: 1.0.3
 api: "0.30"
 icon: bus
 maintainer: helmerj
@@ -44,8 +44,8 @@ fetch:
   # The departures of the first stop, every minute: every platform of the stop, both directions, soonest first. The
   # screen keeps the lines the person chose (a list is no value for `where`) and counts down on its own clock.
   - id: departures
-    url: https://api.transitous.org/api/v5/stoptimes?stopId={stop}&n=20
-    headers: { User-Agent: "tessera-transit-departures/1.0.2 (+https://github.com/helmerj/tessera-transit-departures)" }
+    url: https://api.transitous.org/api/v5/stoptimes?stopId={stop}&n=16&withAlerts=false
+    headers: { User-Agent: "tessera-transit-departures/1.0.3 (+https://github.com/helmerj/tessera-transit-departures)" }
     every: 60s
     map:
       items: "$.stopTimes[*]"
@@ -60,8 +60,8 @@ fetch:
       limit: 16
   # The same for the second stop, asked by the screen once a minute with the stop the tile has (a tile has one data).
   - id: departures_2
-    url: https://api.transitous.org/api/v5/stoptimes?stopId={stop}&n=20
-    headers: { User-Agent: "tessera-transit-departures/1.0.2 (+https://github.com/helmerj/tessera-transit-departures)" }
+    url: https://api.transitous.org/api/v5/stoptimes?stopId={stop}&n=16&withAlerts=false
+    headers: { User-Agent: "tessera-transit-departures/1.0.3 (+https://github.com/helmerj/tessera-transit-departures)" }
     asked: [stop]
     every: 60s
     map:
@@ -78,26 +78,27 @@ fetch:
   # Stops by name, for the search in the inspector: "Hermannplatz" finds "U Hermannplatz (Berlin)".
   - id: stops
     url: https://api.transitous.org/api/v1/geocode?text={search}&type=STOP
-    headers: { User-Agent: "tessera-transit-departures/1.0.2 (+https://github.com/helmerj/tessera-transit-departures)" }
+    headers: { User-Agent: "tessera-transit-departures/1.0.3 (+https://github.com/helmerj/tessera-transit-departures)" }
     every: 1d
     map:
       items: "$[*]"
       value: id
       label: name
   # The lines of a stop, one entry per direction ("U7 · U Rudow (Berlin)"), for the inspector's list. The value is the
-  # line and its direction, so a train that ends early on the way is still the direction chosen. 20 departures: each is
-  # about 2.2 KB in Transitous' answer, and the app takes at most 64 KB (n=100 made 221 KB, and an empty list).
+  # line and its direction, so a train that ends early on the way is still the direction chosen. 16 departures, without
+  # alerts: each is about 2.4 KB in Transitous' answer, `n` is the least it sends (more when several leave in the same
+  # minute: n=20 at Berlin Hbf made 27, 61 to 65 KB), and the app takes at most 64 KB. tests/test_fetches.py checks it.
   - id: lines
-    url: https://api.transitous.org/api/v5/stoptimes?stopId={stop}&n=20
-    headers: { User-Agent: "tessera-transit-departures/1.0.2 (+https://github.com/helmerj/tessera-transit-departures)" }
+    url: https://api.transitous.org/api/v5/stoptimes?stopId={stop}&n=16&withAlerts=false
+    headers: { User-Agent: "tessera-transit-departures/1.0.3 (+https://github.com/helmerj/tessera-transit-departures)" }
     every: 1h
     map:
       items: "$.stopTimes[*]"
       value: [routeShortName, directionId]
       label: [routeShortName, headsign]
   - id: lines_2
-    url: https://api.transitous.org/api/v5/stoptimes?stopId={stop_2}&n=20
-    headers: { User-Agent: "tessera-transit-departures/1.0.2 (+https://github.com/helmerj/tessera-transit-departures)" }
+    url: https://api.transitous.org/api/v5/stoptimes?stopId={stop_2}&n=16&withAlerts=false
+    headers: { User-Agent: "tessera-transit-departures/1.0.3 (+https://github.com/helmerj/tessera-transit-departures)" }
     every: 1h
     map:
       items: "$.stopTimes[*]"

@@ -34,9 +34,9 @@ departure of both stops together, soonest first, as many as fit.
 - A departure that runs a minute or more late gets "+2" behind where it goes. Turn **Show delays** off to leave that
   out. A cancelled trip says so in place of its time and is never counted as your next departure.
 - When Transitous does not answer, the tile keeps the last times it had and says they may be old.
-- The list of lines and directions shows the lines of the stop's next 20 departures. A line that runs rarely may be
+- The list of lines and directions shows the lines of the stop's next 16 departures. A line that runs rarely may be
   missing from it for a while: open the list again later.
-- The tile looks at the next 20 departures of each stop. At a large station where your line leaves rarely, it may
+- The tile looks at the next 16 departures of each stop. At a large station where your line leaves rarely, it may
   show fewer of yours than fit.
 - Works on every board, the CYD included.
 
@@ -65,5 +65,21 @@ client). No key, account or personal data is sent. Transitous' own privacy state
 - `tessera-plugin.yaml`: the tile, its options, and the fetches the app carries out: the departures of each stop
   (Transitous' `stoptimes`), the stop search (`geocode`), and a stop's lines and directions for the inspector's list.
 - `components/transit_departures/`: the ESPHome component that draws the tile, keeps the chosen lines and directions,
-  asks for the second stop's departures, and counts down.
+  asks for the second stop's departures, and counts down. What it decides apart from what it draws (which departures,
+  how late, what it says instead, when it asks again) is `departures.h`, plain C++.
 - `translations/`: the words on the screen (`screen`) and in the app (`app`), in English and German.
+
+## Tests
+
+`tests/run.sh` runs both, with the bench of [tessera-plugins](https://github.com/MaxGramser/tessera-plugins) checked out
+beside this repository:
+
+- `tests/test_departures.cpp`: the tile's logic on a PC (the lines chosen per stop, the walk, delays, cancelled trips,
+  two stops in one list, what it says when it has nothing, when it asks again for the second stop).
+- `tests/test_fetches.py`: every fetch against Transitous' live answers for large Berlin stations, through the Tessera
+  app's own code: each answer under the app's 64 KB, a list of lines that is not empty, stop ids the app takes for the
+  second stop, and enough departures left after the app cuts them to a screen's message.
+
+`preview.yaml` holds the bench's examples: two stops, one stop, a bus stop, the full list of Berlin Hauptbahnhof, the
+second stop alone, the second stop failing, no departures and no answer (`python3 tools/preview.py <this folder>
+--strict` in tessera-plugins).

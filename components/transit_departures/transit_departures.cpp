@@ -18,21 +18,6 @@ namespace {
 
 void copy(char *out, size_t size, const char *text) { snprintf(out, size, "%s", text ? text : ""); }
 
-// A connection as the inspector's list keeps it: the line and its direction, joined by a space ("U7 0"), as the app
-// joins the two paths of the `lines` fetch's value.
-std::string key_of(const char *line, const char *dir) {
-  std::string key = std::string(line) + " " + dir;
-  const size_t first = key.find_first_not_of(' '), last = key.find_last_not_of(' ');
-  return first == std::string::npos ? std::string() : key.substr(first, last - first + 1);
-}
-
-// The town a stop's name ends with, " (Berlin)", or "": a destination in the same town drops it.
-std::string town_of(const std::string &name) {
-  const size_t open = name.rfind(" (");
-  if (open == std::string::npos || name.empty() || name.back() != ')') return {};
-  return name.substr(open);
-}
-
 }  // namespace
 
 void read_departures(JsonArrayConst items, tessera::List<Departure> &out, uint8_t stop) {
@@ -47,7 +32,7 @@ void read_departures(JsonArrayConst items, tessera::List<Departure> &out, uint8_
     copy(d.to, sizeof d.to, item["to"] | "");
     // A flag the app maps as text ("true"), or as a flag where the map keeps one.
     JsonVariantConst off = item["cancelled"];
-    d.off = off.is<bool>() ? off.as<bool>() : strcasecmp(off | "", "true") == 0;
+    d.off = off.is<bool>() ? off.as<bool>() : flag_text(off | "");
     d.stop = stop;
     out.push_back(d);
   }
@@ -73,6 +58,7 @@ class NextTile : public tessera::Tile {
     list_ = c.columns >= 2 || c.rows >= 3;
     // A tall tile is read from across the room: its rows take the larger faces.
     if (height_ >= ui::mm(50)) to_font_ = Font::BODY_LARGE, when_font_ = Font::HEADLINE;
+    list_face_ = to_font_;
     head_ = std::max(ui::line_height(when_font_), ui::line_height(to_font_)) + ui::px(4);
     gap_ = ui::px(ui::large() ? 8 : 5);
     if (list_) {
@@ -137,26 +123,20 @@ class NextTile : public tessera::Tile {
     if (has_stop_[1] && now) second = plugin_->second(stop_2_.c_str(), now);
     // The departures you can still make: of a chosen line and direction, not gone, and not leaving before you could
     // walk to their stop. The two stops in one list, soonest first.
-    std::vector<const Departure *> next;
-    auto take = [&](const tessera::List<Departure> &from) {
-      for (const auto &d : from)
-        if (now && chosen(d) && d.at + 30 >= now + static_cast<uint32_t>(walk_[d.stop]) * 60) next.push_back(&d);
-    };
-    if (has_stop_[0] && wait_.empty()) take(first_);
-    if (second) take(second->items);
-    std::stable_sort(next.begin(), next.end(), [](const Departure *a, const Departure *b) { return a->at < b->at; });
-
-    const bool first_answered = has_stop_[0] && wait_.empty();
-    const bool second_answered = second && second->answered;
-    const bool first_failed = !has_stop_[0] || wait_ == "failed";
-    const bool second_failed = !has_stop_[1] || (second && second->failed && !second->answered);
-    const char *why = nullptr;
-    if (!has_stop_[0] && !has_stop_[1]) why = "choose_stop";
-    else if (!now) why = "waiting";
-    else if (!first_answered && !second_answered) why = first_failed && second_failed ? "failed" : "waiting";
-    else if (next.empty()) why = "none";
-    old_ = (first_answered && stale_) || (second_answered && second->failed) ||
-           (has_stop_[0] && has_stop_[1] && (first_answered != second_answered) && (first_failed || second_failed));
+    const bool first = has_stop_[0] && wait_.empty();
+    const auto next = next_departures(first ? &first_ : nullptr, second ? &second->items : nullptr, chosen_, walk_, now);
+    const std::string wait = roomy::plain(wait_);   // a copy, alive while feeds points into it
+    Feeds feeds;
+    feeds.has[0] = has_stop_[0], feeds.has[1] = has_stop_[1];
+    feeds.clock = now != 0;
+    feeds.wait = wait.c_str();
+    feeds.stale = stale_;
+    feeds.second_asked = second != nullptr;
+    feeds.second_answered = second && second->answered;
+    feeds.second_failed = second && second->failed;
+    const Verdict v = verdict(feeds, next.empty());
+    const char *why = v.why;
+    old_ = v.old;
     if (list_) paint_list(next, why, now);
     else paint_single(next, why, now);
   }
@@ -180,7 +160,7 @@ class NextTile : public tessera::Tile {
   struct Row {
     lv_obj_t *badge{}, *number{}, *to{}, *when{};
     int y = 0;
-    bool off = false;
+    bool off = false, rolls = false;
   };
 
   void read_stop(JsonVariantConst pick, JsonVariantConst lines, int i) {
@@ -196,20 +176,9 @@ class NextTile : public tessera::Tile {
     }
   }
 
-  // Of a line and direction the person chose at its stop; every departure of a stop where they chose none.
-  bool chosen(const Departure &d) const {
-    bool any = false;
-    const std::string key = key_of(d.line, d.dir);
-    for (const auto &k : chosen_) {
-      if (k.stop != d.stop) continue;
-      any = true;
-      if (key == k.key) return true;
-    }
-    return !any;
-  }
-
   void make_row(Row &r, lv_obj_t *parent, int y, bool rolls, bool with_when) {
     r.y = y;
+    r.rolls = rolls;
     r.badge = ui::block(parent, theme::ACCENT);
     r.number = ui::label(r.badge, when_font_, theme::ON_ACCENT);
     lv_label_set_long_mode(r.number, LV_LABEL_LONG_CLIP);
@@ -225,51 +194,68 @@ class NextTile : public tessera::Tile {
     }
   }
 
-  // The line's badge as wide as its number, and the rest of the row beside it.
+  int badge_width(const std::string &line) const {
+    const int pad = ui::px(ui::large() ? 8 : 5);
+    return line.empty() ? 0 : std::min(width_ / 2, ui::text_width(line, when_font_) + 2 * pad);
+  }
+  int when_width(const std::string &when, bool off) const {
+    return when.empty() ? 0 : ui::text_width(when, off ? to_font_ : when_font_) + ui::px(2);
+  }
+  // The room of a row's destination: beside the badge and the time, or the whole width under them.
+  int to_room(const Row &r, const std::string &line, const std::string &when, bool off) const {
+    const bool under = two_lines_ && r.when;
+    const int x = !line.empty() && !under ? badge_width(line) + ui::px(6) : 0;
+    const int w = r.when && !under ? when_width(when, off) : 0;
+    return std::max(1, width_ - x - (w ? w + ui::px(6) : 0));
+  }
+  bool fits(const std::string &text, Font face, int room) const { return ui::text_width(text, face) + ui::px(2) <= room; }
+
+  // The line's badge as wide as its number, and the rest of the row beside it. A row that rolls shows its destination
+  // whole; the others take the list's face, and when that is still too long, the destination's first words
+  // (departures.h, shortened).
   void place_row(Row &r, const std::string &line, const std::string &to, const std::string &when, bool off = false) {
     const bool shown = !line.empty();
     r.off = off;
     lv_obj_set_style_opa(r.badge, shown ? LV_OPA_COVER : LV_OPA_TRANSP, 0);
     ui::set_text(r.number, line);
-    const int pad = ui::px(ui::large() ? 8 : 5);
-    const int badge_w = shown ? std::min(width_ / 2, ui::text_width(line, when_font_) + 2 * pad) : 0;
+    const int badge_w = badge_width(line);
     lv_obj_set_size(r.badge, std::max(1, badge_w), head_);
     lv_obj_set_pos(r.badge, 0, r.y);
     lv_obj_center(r.number);
     const bool under = two_lines_ && r.when;
     const int x = shown && !under ? badge_w + ui::px(6) : 0;
-    int right = width_;
     if (r.when) {
-      ui::set_text(r.when, when);
-      ui::set_font(r.when, off ? to_font_ : when_font_);
-      ui::set_color(r.when, off ? theme::MUTED : theme::INK);
       const Font f = off ? to_font_ : when_font_;
-      const int w = when.empty() ? 0 : ui::text_width(when, f) + ui::px(2);
+      ui::set_text(r.when, when);
+      ui::set_font(r.when, f);
+      ui::set_color(r.when, off ? theme::MUTED : theme::INK);
+      const int w = when_width(when, off);
       lv_obj_set_size(r.when, std::max(1, w), ui::line_height(f));
       lv_obj_set_pos(r.when, width_ - w, r.y + (head_ - ui::line_height(f)) / 2);
-      right = width_ - w - (w ? ui::px(6) : 0);
     }
     ui::set_color(r.to, r.when && !off ? theme::INK : theme::MUTED);
-    ui::set_text(r.to, to);
-    if (under) right = width_;
-    lv_obj_set_size(r.to, std::max(1, right - x), ui::line_height(to_font_));
-    lv_obj_set_pos(r.to, x, under ? r.y + head_ : r.y + (head_ - ui::line_height(to_font_)) / 2);
+    const int room = to_room(r, line, when, off);
+    const Font face = r.rolls ? to_font_ : list_face_;
+    const std::string fitted =
+        r.rolls ? to : shortened(to, [&](const std::string &text) { return fits(text, face, room); });
+    ui::set_font(r.to, face);
+    ui::set_text(r.to, fitted);
+    lv_obj_set_size(r.to, room, ui::line_height(face));
+    lv_obj_set_pos(r.to, x, under ? r.y + head_ : r.y + (head_ - ui::line_height(face)) / 2);
   }
 
   // Where it goes, without the town both stops are in, and how late it runs when that is a minute or more.
   std::string where_to(const Departure &d, bool with_delay = true) const {
-    std::string to = d.to;
-    const std::string &town = roomy::plain(town_[d.stop]);
-    if (!town.empty() && to.size() > town.size() && to.compare(to.size() - town.size(), town.size(), town) == 0)
-      to.resize(to.size() - town.size());
+    const std::string to = without_town(d.to, roomy::plain(town_[d.stop]));
     const std::string late = late_text(d);
     return with_delay && !late.empty() ? to + "  " + late : to;
   }
 
   // "+2" for a departure a minute or more late, else nothing.
   std::string late_text(const Departure &d) const {
-    if (!late_ || d.off || !d.plan || d.at < d.plan + 60) return {};
-    return tessera::format(plugin_->text("late"), static_cast<long>((d.at - d.plan) / 60));
+    const long minutes = late_ ? late_minutes(d) : 0;
+    if (!minutes) return {};
+    return tessera::format(plugin_->text("late"), minutes);
   }
 
   // How long until a departure leaves. The next one you can make counts down to the second (12:05, 0:42), so you know
@@ -279,9 +265,7 @@ class NextTile : public tessera::Tile {
       if (at <= now) return plugin_->text("now");
       const uint32_t left = at - now;
       if (left >= 3600) return tessera::clock_text(at);
-      char text[8];
-      snprintf(text, sizeof text, "%u:%02u", static_cast<unsigned>(left / 60), static_cast<unsigned>(left % 60));
-      return text;
+      return minutes_seconds(left);
     }
     if (at <= now + 59) return plugin_->text("now");
     const uint32_t minutes = (at - now) / 60;
@@ -378,40 +362,54 @@ class NextTile : public tessera::Tile {
           exact = d;
           break;
         }
+    // First what each row says, then one face for the destinations of the rows that do not roll: the screen's own when
+    // every one fits, the small one for all of them when one does not, so the rows of a list stand alike.
+    struct Says {
+      std::string line, to, when;
+      bool off = false;
+    };
+    std::vector<Says> says(rows_.size());
     size_t k = 0;
-    for (; row < rows_.size(); ++row) {
-      if (!hero_ && row == 0 && why) {
-        place_row(rows_[0], "", "", "");
-        continue;
-      }
+    for (size_t i = row; i < rows_.size(); ++i) {
+      if (why) continue;
       while (k < next.size() && next[k] == hero) ++k;
-      if (why || k >= next.size()) {
-        place_row(rows_[row], "", "", "");
-        continue;
-      }
+      if (k >= next.size()) continue;
       const Departure &d = *next[k++];
-      std::string when = d.off ? plugin_->text("cancelled") : when_text(d.at, now, &d == exact);
-      // In a row of two lines the delay stands before the time, where the line has room, and the destination is whole.
+      Says &s = says[i];
+      s.line = d.line, s.off = d.off;
+      s.when = d.off ? plugin_->text("cancelled") : when_text(d.at, now, &d == exact);
+      s.to = where_to(d, !two_lines_);
+      // In a row of two lines the delay stands before the time where the line has room beside the badge, else behind
+      // the destination.
       const std::string late = two_lines_ ? late_text(d) : std::string();
-      if (!late.empty()) when = late + "  " + when;
-      place_row(rows_[row], d.line, where_to(d, !two_lines_), when, d.off);
+      if (!late.empty()) {
+        const std::string both = late + "  " + s.when;
+        if (badge_width(s.line) + ui::px(6) + when_width(both, s.off) <= width_) s.when = both;
+        else s.to += "  " + late;
+      }
     }
-    // The bottom line says when the times are old, if there is room below the rows.
-    const int used = rows_.back().y + head_ + (two_lines_ ? ui::line_height(to_font_) : 0) + gap_;
+    list_face_ = to_font_;
+    for (size_t i = row; i < rows_.size(); ++i)
+      if (!rows_[i].rolls && !fits(says[i].to, to_font_, to_room(rows_[i], says[i].line, says[i].when, says[i].off)))
+        list_face_ = Font::BODY;
+    const Row *last = hero_ ? &rows_[0] : nullptr;   // the lowest row that says something
+    for (; row < rows_.size(); ++row) {
+      place_row(rows_[row], says[row].line, says[row].to, says[row].when, says[row].off);
+      if (!says[row].line.empty()) last = &rows_[row];
+    }
+    // The bottom line says when the times are old, if there is room below the rows that show departures.
+    const int bottom = !last ? 0 : last == &rows_[0] && hero_ ? head_ + ui::line_height(hero_font_)
+                                                              : last->y + head_ + (two_lines_ ? ui::line_height(to_font_) : 0);
+    const int used = bottom + gap_;
     ui::set_text(note_, old_ && used + ui::line_height(Font::BODY) <= height_ ? plugin_->text("old") : "");
   }
-
-  struct Chosen {
-    char key[24];
-    uint8_t stop;
-  };
 
   TransitDepartures *plugin_;
   int width_ = 0, height_ = 0, head_ = 0, gap_ = 0;
   int walk_[2] = {0, 0};
   bool has_stop_[2] = {false, false};
   bool list_ = false, hero_ = false, two_lines_ = false, stale_ = false, late_ = true, old_ = false;
-  Font hero_font_ = Font::VALUE, to_font_ = Font::BODY, when_font_ = Font::TITLE;
+  Font hero_font_ = Font::VALUE, to_font_ = Font::BODY, when_font_ = Font::TITLE, list_face_ = Font::BODY;
   tessera::Text wait_, stop_2_;
   tessera::Text town_[2];
   tessera::List<Chosen> chosen_;
@@ -438,14 +436,11 @@ const TransitDepartures::Feed *TransitDepartures::second(const char *stop, uint3
   }
   f->used = now;
   // A question that got no answer in half a minute is let go, so a lost one never stops the asking.
-  if (f->asked && now >= f->sent + 30) f->asked = 0;
-  if (!f->asked && now >= f->next) {
+  if (f->asking.due(now)) {
     JsonDocument request;
     request["ask"] = "fetch:departures_2";
     request["data"]["stop"] = f->stop;
-    f->asked = tessera::send(this, request.as<JsonObjectConst>());
-    f->sent = now;
-    f->next = now + (f->asked ? 60 : 5);   // the app is not there: again in a few seconds
+    f->asking.send(tessera::send(this, request.as<JsonObjectConst>()), now);   // 0: the app is not there
   }
   return f;
 }
@@ -454,8 +449,7 @@ void TransitDepartures::on_message(JsonObjectConst message) {
   const uint32_t re = message["re"] | 0u;
   if (!re) return;
   for (auto &f : feeds_) {
-    if (f.asked != re) continue;
-    f.asked = 0;
+    if (f.asking.asked != re) continue;
     const bool ok = message["ok"] | false;
     JsonObjectConst result = message["result"];
     if (ok) {
@@ -465,8 +459,8 @@ void TransitDepartures::on_message(JsonObjectConst message) {
     } else {
       // The app keeps the last answer when the service fails; a question asked too often waits a little longer.
       f.failed = true;
-      if (strcmp(message["error"] | "", "too_often") == 0) f.next = f.sent + 90;
     }
+    f.asking.heard(!ok && strcmp(message["error"] | "", "too_often") == 0);
     tessera::refresh();
     return;
   }
