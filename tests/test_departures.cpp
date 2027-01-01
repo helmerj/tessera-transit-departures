@@ -203,6 +203,47 @@ int main() {
     expect(a.due(now + 215), true, "ninety seconds after the last question");
   }
 
+  // A line's colour: read from the timetable's text, matched to the nearest of the screen's coloured hues (their
+  // colours of the light look, theme.h HUES, in the order of tessera::Hue from RED), words black or white on it.
+  {
+    Rgb c;
+    expect(read_rgb("f0d722", c) && c.r == 240 && c.g == 215 && c.b == 34, true, "a colour read");
+    expect(read_rgb("#F0D722", c) && c.r == 240, true, "a colour read with # and capitals");
+    expect(read_rgb("", c), false, "no colour");
+    expect(read_rgb("f0d72", c), false, "a colour too short");
+    expect(read_rgb("f0d7zz", c), false, "a colour that is none");
+    const char *screen[] = {"E5404A", "F57C1F", "F2B01E", "2FA84F", "0FA3A3", "1E88E5", "5B5FD9", "9A4FD6", "E0427F"};
+    const char *names[] = {"RED", "ORANGE", "YELLOW", "GREEN", "TEAL", "BLUE", "INDIGO", "PURPLE", "PINK"};
+    Rgb hues[9];
+    for (int i = 0; i < 9; ++i) read_rgb(screen[i], hues[i]);
+    // Berlin's lines as Transitous gave them (VBB), and the hue each should get; "GREY" for -1.
+    const struct { const char *line, *colour, *hue; } berlin[] = {
+        {"U1", "7dad4c", "GREEN"},  {"U2", "da421e", "RED"},     {"U3", "16683d", "GREEN"},  {"U4", "f0d722", "YELLOW"},
+        {"U5", "7e5330", "ORANGE"}, {"U7", "009bd5", "BLUE"},    {"U8", "224f86", "BLUE"},   {"U9", "f3791d", "ORANGE"},
+        {"S1", "da6ba2", "PINK"},   {"S3", "0066ad", "BLUE"},    {"S5", "eb7405", "ORANGE"}, {"S7", "816da6", "INDIGO"},
+        {"S9", "992746", "PINK"},   {"RE1", "e2001a", "RED"},    {"RE2", "ffd502", "YELLOW"}, {"M1", "63b9e9", "BLUE"},
+        {"M4", "ca1214", "RED"},    {"M13", "00a092", "TEAL"},   {"M19", "e3007c", "PINK"},  {"M45", "d40550", "RED"},
+        {"M46", "00943e", "GREEN"}, {"M49", "604d42", "GREY"},   {"109", "836caa", "PURPLE"}, {"186", "a28779", "GREY"},
+        {"N7", "1a1a17", "GREY"},   {"X34", "c79c66", "YELLOW"},
+    };
+    for (const auto &l : berlin) {
+      Rgb line;
+      read_rgb(l.colour, line);
+      const int i = nearest_hue(line, hues, 9);
+      expect_text(i < 0 ? "GREY" : names[i], l.hue, l.line);
+    }
+    // The words on a badge: black on yellow, white on a deep blue, and whichever reads better in between.
+    Rgb ground;
+    read_rgb("F2B01E", ground);
+    expect(dark_words(ground), true, "black words on yellow");
+    read_rgb("224f86", ground);
+    expect(dark_words(ground), false, "white words on deep blue");
+    read_rgb("1a1a17", ground);
+    expect(dark_words(ground), false, "white words on black");
+    read_rgb("ffffff", ground);
+    expect(dark_words(ground), true, "black words on white");
+  }
+
   if (failures) {
     printf("%d failed\n", failures);
     return 1;

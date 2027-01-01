@@ -3,8 +3,11 @@
 // has none, and when the plugin asks again for the second stop. Plain C++ without the screen, so
 // tests/test_departures.cpp checks it on a PC.
 #include <algorithm>
+#include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include <cctype>
+#include <cstdlib>
 #include <cstring>
 #include <string>
 #include <strings.h>
@@ -22,7 +25,73 @@ struct Departure {
   uint32_t at = 0, plan = 0;
   bool off = false;
   uint8_t stop = 0;
+  int8_t hue = -1;   // the screen's hue nearest the line's own colour (tessera::Hue as a number), -1: the line has none
 };
+
+// A colour of the timetable as Transitous gives it ("f0d722": the line's colour of GTFS, without "#").
+struct Rgb {
+  uint8_t r = 0, g = 0, b = 0;
+};
+
+// Reads "f0d722" or "#f0d722"; false for anything else (an empty text: the line has no colour of its own).
+inline bool read_rgb(const char *text, Rgb &out) {
+  if (!text) return false;
+  if (*text == '#') ++text;
+  if (strlen(text) != 6) return false;
+  unsigned v[3];
+  for (int i = 0; i < 3; ++i) {
+    char two[3] = {text[2 * i], text[2 * i + 1], 0};
+    char *end = nullptr;
+    v[i] = static_cast<unsigned>(strtoul(two, &end, 16));
+    if (*end || !isxdigit(static_cast<unsigned char>(two[0])) || !isxdigit(static_cast<unsigned char>(two[1])))
+      return false;
+  }
+  out = {static_cast<uint8_t>(v[0]), static_cast<uint8_t>(v[1]), static_cast<uint8_t>(v[2])};
+  return true;
+}
+
+// A colour as the eye sees it (CIELAB): lightness, and the two axes of its tone, from green to red and blue to yellow.
+struct Lab {
+  float l = 0, a = 0, b = 0;
+};
+inline float linear(uint8_t c) {
+  const float x = c / 255.0f;
+  return x <= 0.04045f ? x / 12.92f : std::pow((x + 0.055f) / 1.055f, 2.4f);
+}
+inline Lab lab_of(Rgb c) {
+  const float r = linear(c.r), g = linear(c.g), b = linear(c.b);
+  const float x = (0.4124f * r + 0.3576f * g + 0.1805f * b) / 0.95047f;
+  const float y = 0.2126f * r + 0.7152f * g + 0.0722f * b;
+  const float z = (0.0193f * r + 0.1192f * g + 0.9505f * b) / 1.08883f;
+  auto f = [](float t) { return t > 0.008856f ? std::cbrt(t) : 7.787f * t + 16.0f / 116.0f; };
+  return {116 * f(y) - 16, 500 * (f(x) - f(y)), 200 * (f(y) - f(z))};
+}
+
+// Which of the screen's hues comes nearest a line's colour: the one of the same tone (its angle around the grey axis),
+// whatever its lightness, so a light blue tram stays blue and a deep purple train stays purple. -1 for a colour with
+// hardly any tone (grey, black, a pale brown): the caller's grey. `hues` are the screen's coloured hues, `count` of them.
+inline int nearest_hue(Rgb colour, const Rgb *hues, int count) {
+  constexpr float GREY_BELOW = 20;   // chroma: tested on Berlin's lines (tests/test_departures.cpp)
+  constexpr float HALF_TURN = 3.14159265f;
+  const Lab c = lab_of(colour);
+  if (std::hypot(c.a, c.b) < GREY_BELOW) return -1;
+  const float angle = std::atan2(c.b, c.a);
+  int best = -1;
+  float nearest = 10;
+  for (int i = 0; i < count; ++i) {
+    const Lab h = lab_of(hues[i]);
+    float apart = std::fabs(angle - std::atan2(h.b, h.a));
+    if (apart > HALF_TURN) apart = 2 * HALF_TURN - apart;
+    if (apart < nearest) nearest = apart, best = i;
+  }
+  return best;
+}
+
+// Whether black words read better on `ground` than white ones: the larger contrast of the two (WCAG's ratio).
+inline bool dark_words(Rgb ground) {
+  const float l = 0.2126f * linear(ground.r) + 0.7152f * linear(ground.g) + 0.0722f * linear(ground.b);
+  return (l + 0.05f) / 0.05f >= 1.05f / (l + 0.05f);
+}
 
 // A line and direction a person chose at one of the two stops, as the inspector's list keeps it ("U7 0").
 struct Chosen {

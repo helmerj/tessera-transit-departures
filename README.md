@@ -20,7 +20,8 @@ departure of both stops together, soonest first, as many as fit.
 3. In the inspector, under **Stop**, type the name of your stop (such as *Hermannplatz*) and pick it from the list.
    Search with the town when the name is common (*Hauptstraße Berlin*).
 4. Under **Lines and directions**, pick the ones you take. Each line is listed once per direction, with where it goes:
-   *U7 · U Rudow (Berlin)* and *U7 · S+U Rathaus Spandau (Berlin)*. Leave it empty to see every departure of the stop.
+   *U7 · U Rudow (Berlin)* and *U7 · S+U Rathaus Spandau (Berlin)*. For both directions of a line, pick both of its
+   entries; for three lines both ways, pick six (up to 12 per stop). Leave it empty to see every departure of the stop.
 5. Set **Walk to the stop** to the minutes you need. Departures you can no longer make are skipped.
 6. For a second stop, fill in **Second stop** below the first stop's settings in the same way: its stop, its lines and directions, its walk.
 
@@ -38,6 +39,8 @@ departure of both stops together, soonest first, as many as fit.
   missing from it for a while: open the list again later.
 - The tile looks at the next 16 departures of each stop. At a large station where your line leaves rarely, it may
   show fewer of yours than fit.
+- Each line's badge has the line's colour from the timetable, as near as the screen's own colours come (a U4 yellow, a
+  U7 blue), with its number in black or white, whichever reads better. A line without a colour keeps the accent.
 - Works on every board, the CYD included.
 
 ## Privacy

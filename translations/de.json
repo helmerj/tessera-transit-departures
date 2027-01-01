@@ -22,7 +22,7 @@
     "stop": "Haltestelle",
     "stop_hint": "Namen eintippen, etwa Hermannplatz, und aus der Liste wählen.",
     "lines": "Linien und Richtungen",
-    "lines_hint": "Wähle die, die du nimmst. Leer zeigt jede Abfahrt der Haltestelle.",
+    "lines_hint": "Jeder Eintrag ist eine Linie in eine Richtung. Für beide Richtungen wähle beide Einträge der Linie. Leer zeigt jede Linie und Richtung der Haltestelle.",
     "walk": "Fußweg zur Haltestelle",
     "walk_hint": "Abfahrten, die du nicht mehr schaffst, werden übersprungen.",
     "stop_2": "Zweite Haltestelle",

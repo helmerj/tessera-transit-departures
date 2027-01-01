@@ -22,7 +22,7 @@
     "stop": "Stop",
     "stop_hint": "Type its name, such as Hermannplatz, and pick it from the list.",
     "lines": "Lines and directions",
-    "lines_hint": "Pick the ones you take. Empty shows every departure of the stop.",
+    "lines_hint": "Each entry is one line in one direction. For both directions, pick both entries of the line. Empty shows every line and direction of the stop.",
     "walk": "Walk to the stop",
     "walk_hint": "Departures you can no longer make are skipped.",
     "stop_2": "Second stop",

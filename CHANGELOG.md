@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.4
+
+- Each line's badge takes the colour of the line, as the timetable gives it: the U4 yellow, the U7 blue, the M41
+  green. The screen shows the nearest of its own colours, and the number in black or white, whichever reads better.
+- A line without a colour in the timetable keeps the screen's accent, as before.
+- Needs a screen with Tessera's plugin API 0.39 or newer.
+- The hint under **Lines and directions** says how to get both directions of a line: pick both of its entries.
+
 ## 1.0.3
 - Fixed: at large stations such as Berlin Hauptbahnhof the list of lines and directions could stay empty, and the
   departures could fail, because Transitous' answer came close to or over the 64 KB the app takes. The plugin now asks

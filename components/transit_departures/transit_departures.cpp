@@ -18,6 +18,23 @@ namespace {
 
 void copy(char *out, size_t size, const char *text) { snprintf(out, size, "%s", text ? text : ""); }
 
+Rgb rgb_of(lv_color_t c) { return {c.red, c.green, c.blue}; }
+
+// The screen's hue nearest a line's own colour (departures.h, nearest_hue), as a number of tessera::Hue; -1 for a line
+// without a colour, which keeps the accent.
+int8_t hue_of(const char *colour) {
+  Rgb own;
+  if (!read_rgb(colour, own)) return -1;
+  constexpr tessera::Hue COLOURED[] = {tessera::Hue::RED,    tessera::Hue::ORANGE, tessera::Hue::YELLOW,
+                                       tessera::Hue::GREEN,  tessera::Hue::TEAL,   tessera::Hue::BLUE,
+                                       tessera::Hue::INDIGO, tessera::Hue::PURPLE, tessera::Hue::PINK};
+  constexpr int COUNT = sizeof COLOURED / sizeof COLOURED[0];
+  Rgb screen[COUNT];
+  for (int i = 0; i < COUNT; ++i) screen[i] = rgb_of(ui::pigment(COLOURED[i]));
+  const int i = nearest_hue(own, screen, COUNT);
+  return static_cast<int8_t>(i < 0 ? tessera::Hue::GREY : COLOURED[i]);
+}
+
 }  // namespace
 
 void read_departures(JsonArrayConst items, tessera::List<Departure> &out, uint8_t stop) {
@@ -30,6 +47,7 @@ void read_departures(JsonArrayConst items, tessera::List<Departure> &out, uint8_
     copy(d.line, sizeof d.line, item["line"] | "");
     copy(d.dir, sizeof d.dir, item["dir"] | "");
     copy(d.to, sizeof d.to, item["to"] | "");
+    d.hue = hue_of(item["color"] | "");
     // A flag the app maps as text ("true"), or as a flag where the map keeps one.
     JsonVariantConst off = item["cancelled"];
     d.off = off.is<bool>() ? off.as<bool>() : flag_text(off | "");
@@ -143,8 +161,7 @@ class NextTile : public tessera::Tile {
 
   void on_theme() override {
     for (auto &r : rows_) {
-      lv_obj_set_style_bg_color(r.badge, ui::color(theme::ACCENT), 0);
-      ui::set_color(r.number, theme::ON_ACCENT);
+      paint_badge(r, r.hue);
       ui::set_color(r.to, r.when && !r.off ? theme::INK : theme::MUTED);
       if (r.when) ui::set_color(r.when, r.off ? theme::MUTED : theme::INK);
     }
@@ -161,7 +178,22 @@ class NextTile : public tessera::Tile {
     lv_obj_t *badge{}, *number{}, *to{}, *when{};
     int y = 0;
     bool off = false, rolls = false;
+    int8_t hue = -1;   // the badge's hue (tessera::Hue as a number), -1: the accent
   };
+
+  // The badge in the line's hue, its number in black or white, whichever reads better on it; the accent for a line
+  // without a colour of its own.
+  void paint_badge(Row &r, int8_t hue) {
+    r.hue = hue;
+    if (hue < 0) {
+      lv_obj_set_style_bg_color(r.badge, ui::color(theme::ACCENT), 0);
+      ui::set_color(r.number, theme::ON_ACCENT);
+      return;
+    }
+    const auto h = static_cast<tessera::Hue>(hue);
+    ui::set_color(r.badge, h);
+    lv_obj_set_style_text_color(r.number, dark_words(rgb_of(ui::hue(h))) ? lv_color_black() : lv_color_white(), 0);
+  }
 
   void read_stop(JsonVariantConst pick, JsonVariantConst lines, int i) {
     const char *value = pick["value"] | "";
@@ -213,9 +245,11 @@ class NextTile : public tessera::Tile {
   // The line's badge as wide as its number, and the rest of the row beside it. A row that rolls shows its destination
   // whole; the others take the list's face, and when that is still too long, the destination's first words
   // (departures.h, shortened).
-  void place_row(Row &r, const std::string &line, const std::string &to, const std::string &when, bool off = false) {
+  void place_row(Row &r, const std::string &line, const std::string &to, const std::string &when, bool off = false,
+                 int8_t hue = -1) {
     const bool shown = !line.empty();
     r.off = off;
+    if (hue != r.hue) paint_badge(r, hue);
     lv_obj_set_style_opa(r.badge, shown ? LV_OPA_COVER : LV_OPA_TRANSP, 0);
     ui::set_text(r.number, line);
     const int badge_w = badge_width(line);
@@ -287,7 +321,7 @@ class NextTile : public tessera::Tile {
       return;
     }
     const Departure &d = *next[0];
-    place_row(r, d.line, where_to(d), "");
+    place_row(r, d.line, where_to(d), "", false, d.hue);
     // The time takes the largest face that fits the card; the line with the next times stays only where it costs the
     // time nothing. The face is chosen for the shape of the time, not its digits, so it never jumps as a second goes.
     const std::string when = when_text(d.at, now, true);
@@ -345,7 +379,7 @@ class NextTile : public tessera::Tile {
         ui::set_color(big_, theme::MUTED);
         ui::set_text(big_, plugin_->text(why));
       } else {
-        place_row(rows_[0], hero->line, where_to(*hero), "");
+        place_row(rows_[0], hero->line, where_to(*hero), "", false, hero->hue);
         const std::string when = when_text(hero->at, now, true);
         ui::set_font(big_, ui::covers(when, hero_font_) ? hero_font_ : Font::VALUE);
         ui::set_color(big_, theme::INK);
@@ -367,6 +401,7 @@ class NextTile : public tessera::Tile {
     struct Says {
       std::string line, to, when;
       bool off = false;
+      int8_t hue = -1;
     };
     std::vector<Says> says(rows_.size());
     size_t k = 0;
@@ -376,7 +411,7 @@ class NextTile : public tessera::Tile {
       if (k >= next.size()) continue;
       const Departure &d = *next[k++];
       Says &s = says[i];
-      s.line = d.line, s.off = d.off;
+      s.line = d.line, s.off = d.off, s.hue = d.hue;
       s.when = d.off ? plugin_->text("cancelled") : when_text(d.at, now, &d == exact);
       s.to = where_to(d, !two_lines_);
       // In a row of two lines the delay stands before the time where the line has room beside the badge, else behind
@@ -394,7 +429,7 @@ class NextTile : public tessera::Tile {
         list_face_ = Font::BODY;
     const Row *last = hero_ ? &rows_[0] : nullptr;   // the lowest row that says something
     for (; row < rows_.size(); ++row) {
-      place_row(rows_[row], says[row].line, says[row].to, says[row].when, says[row].off);
+      place_row(rows_[row], says[row].line, says[row].to, says[row].when, says[row].off, says[row].hue);
       if (!says[row].line.empty()) last = &rows_[row];
     }
     // The bottom line says when the times are old, if there is room below the rows that show departures.
