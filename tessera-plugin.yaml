@@ -3,7 +3,7 @@
 # Started from ov_departures of MaxGramser/tessera-plugins (MIT); the data is Transitous', as the Home Assistant
 # integration "Public Transport Departures" (ha-departures) reads it.
 id: transit_departures
-version: 1.0.4
+version: 1.0.5
 api: "0.39"
 icon: bus
 maintainer: helmerj
@@ -45,7 +45,7 @@ fetch:
   # screen keeps the lines the person chose (a list is no value for `where`) and counts down on its own clock.
   - id: departures
     url: https://api.transitous.org/api/v5/stoptimes?stopId={stop}&n=16&withAlerts=false
-    headers: { User-Agent: "tessera-transit-departures/1.0.4 (+https://github.com/helmerj/tessera-transit-departures)" }
+    headers: { User-Agent: "tessera-transit-departures/1.0.5 (+https://github.com/helmerj/tessera-transit-departures)" }
     every: 60s
     map:
       items: "$.stopTimes[*]"
@@ -62,7 +62,7 @@ fetch:
   # The same for the second stop, asked by the screen once a minute with the stop the tile has (a tile has one data).
   - id: departures_2
     url: https://api.transitous.org/api/v5/stoptimes?stopId={stop}&n=16&withAlerts=false
-    headers: { User-Agent: "tessera-transit-departures/1.0.4 (+https://github.com/helmerj/tessera-transit-departures)" }
+    headers: { User-Agent: "tessera-transit-departures/1.0.5 (+https://github.com/helmerj/tessera-transit-departures)" }
     asked: [stop]
     every: 60s
     map:
@@ -80,7 +80,7 @@ fetch:
   # Stops by name, for the search in the inspector: "Hermannplatz" finds "U Hermannplatz (Berlin)".
   - id: stops
     url: https://api.transitous.org/api/v1/geocode?text={search}&type=STOP
-    headers: { User-Agent: "tessera-transit-departures/1.0.4 (+https://github.com/helmerj/tessera-transit-departures)" }
+    headers: { User-Agent: "tessera-transit-departures/1.0.5 (+https://github.com/helmerj/tessera-transit-departures)" }
     every: 1d
     map:
       items: "$[*]"
@@ -92,7 +92,7 @@ fetch:
   # minute: n=20 at Berlin Hbf made 27, 61 to 65 KB), and the app takes at most 64 KB. tests/test_fetches.py checks it.
   - id: lines
     url: https://api.transitous.org/api/v5/stoptimes?stopId={stop}&n=16&withAlerts=false
-    headers: { User-Agent: "tessera-transit-departures/1.0.4 (+https://github.com/helmerj/tessera-transit-departures)" }
+    headers: { User-Agent: "tessera-transit-departures/1.0.5 (+https://github.com/helmerj/tessera-transit-departures)" }
     every: 1h
     map:
       items: "$.stopTimes[*]"
@@ -100,7 +100,7 @@ fetch:
       label: [routeShortName, headsign]
   - id: lines_2
     url: https://api.transitous.org/api/v5/stoptimes?stopId={stop_2}&n=16&withAlerts=false
-    headers: { User-Agent: "tessera-transit-departures/1.0.4 (+https://github.com/helmerj/tessera-transit-departures)" }
+    headers: { User-Agent: "tessera-transit-departures/1.0.5 (+https://github.com/helmerj/tessera-transit-departures)" }
     every: 1h
     map:
       items: "$.stopTimes[*]"

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.5
+
+- The picture on the Plugins page shows the lines in their colours: the U4 yellow, the M46 green, the M43 blue.
+  Nothing changes on the screen.
+
 ## 1.0.4
 
 - Each line's badge takes the colour of the line, as the timetable gives it: the U4 yellow, the U7 blue, the M41

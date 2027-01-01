@@ -1,19 +1,37 @@
-# What tools/preview.py shows (docs/PREVIEW.md of tessera-plugins): real Transitous answers of two Berlin stops, a
-# U-Bahn station and a bus stop, recorded on 30 December 2026 and trimmed to what the map reads, with the lines' colours
-# as Transitous gave them on 1 January 2027 (the 28 and the 29 have none: they keep the accent). The moments are made
-# from the time of the render ("{now+4m}"), so the countdown never runs out. One U7 to Rudow is cancelled, to show it.
+# What tools/preview.py shows (docs/PREVIEW.md of tessera-plugins): real Transitous answers of Berlin stops, trimmed to
+# what the map reads, with the lines' colours as Transitous gave them (the 28 and the 29 have none: they keep the
+# accent). The moments are made from the time of the render ("{now+4m}"), so the countdown never runs out. One U7 to
+# Rudow is cancelled, to show it.
 tiles:
-  # The school run: the U7 to Rudow from the U-Bahn, five minutes' walk, and the M41 to the Hauptbahnhof from the bus
-  # stop in front of the door, in one list.
+  # The school run: the U4 both ways from the U-Bahn, four minutes' walk, and the M46 both ways and the M43 one way from
+  # the bus stop in front of the door, in one list: the lines' own colours, yellow, green and blue. U Rathaus Schöneberg
+  # and the bus stop Rathaus Schöneberg, recorded on 1 January 2027 (a holiday: all on time).
   - tile: next
     name: School
     options:
-      stop: {"value": "de-VBB_de:11000:900078101", "label": "U Hermannplatz (Berlin)"}
-      lines: [{"value": "U7 0", "label": "U7 · U Rudow (Berlin)"}]
-      walk: 5
-      stop_2: {"value": "de-VBB_de:11000:900075103::1", "label": "Sonnenallee/Pannierstr. (Berlin)"}
-      lines_2: [{"value": "M41 0", "label": "M41 · S+U Hauptbahnhof"}]
+      stop: {"value": "de-VBB_de:11000:900054101", "label": "U Rathaus Schöneberg (Berlin)"}
+      walk: 4
+      stop_2: {"value": "de-VBB_de:11000:900054106::1", "label": "Rathaus Schöneberg (Berlin)"}
+      lines_2: [{"value": "M46 0", "label": "M46 · U Britz-Süd via S Südkreuz"}, {"value": "M46 1", "label": "M46 · S+U Zoologischer Garten"}, {"value": "M43 0", "label": "M43 · Stralau, Tunnelstr."}]
       walk_2: 1
+    answers:
+      departures:
+        stopTimes:
+          - {"routeShortName": "U4", "routeColor": "f0d722", "directionId": "1", "headsign": "U Nollendorfplatz (Berlin)", "cancelled": false, "place": {"departure": "{now+5m}", "scheduledDeparture": "{now+5m}"}}
+          - {"routeShortName": "U4", "routeColor": "f0d722", "directionId": "0", "headsign": "S+U Innsbrucker Platz (Berlin)", "cancelled": false, "place": {"departure": "{now+9m}", "scheduledDeparture": "{now+9m}"}}
+          - {"routeShortName": "U4", "routeColor": "f0d722", "directionId": "1", "headsign": "U Nollendorfplatz (Berlin)", "cancelled": false, "place": {"departure": "{now+15m}", "scheduledDeparture": "{now+15m}"}}
+          - {"routeShortName": "U4", "routeColor": "f0d722", "directionId": "0", "headsign": "S+U Innsbrucker Platz (Berlin)", "cancelled": false, "place": {"departure": "{now+19m}", "scheduledDeparture": "{now+19m}"}}
+          - {"routeShortName": "U4", "routeColor": "f0d722", "directionId": "1", "headsign": "U Nollendorfplatz (Berlin)", "cancelled": false, "place": {"departure": "{now+25m}", "scheduledDeparture": "{now+25m}"}}
+          - {"routeShortName": "U4", "routeColor": "f0d722", "directionId": "0", "headsign": "S+U Innsbrucker Platz (Berlin)", "cancelled": false, "place": {"departure": "{now+29m}", "scheduledDeparture": "{now+29m}"}}
+          - {"routeShortName": "U4", "routeColor": "f0d722", "directionId": "1", "headsign": "U Nollendorfplatz (Berlin)", "cancelled": false, "place": {"departure": "{now+35m}", "scheduledDeparture": "{now+35m}"}}
+          - {"routeShortName": "U4", "routeColor": "f0d722", "directionId": "0", "headsign": "S+U Innsbrucker Platz (Berlin)", "cancelled": false, "place": {"departure": "{now+39m}", "scheduledDeparture": "{now+39m}"}}
+          - {"routeShortName": "U4", "routeColor": "f0d722", "directionId": "1", "headsign": "U Nollendorfplatz (Berlin)", "cancelled": false, "place": {"departure": "{now+45m}", "scheduledDeparture": "{now+45m}"}}
+          - {"routeShortName": "U4", "routeColor": "f0d722", "directionId": "0", "headsign": "S+U Innsbrucker Platz (Berlin)", "cancelled": false, "place": {"departure": "{now+49m}", "scheduledDeparture": "{now+49m}"}}
+          - {"routeShortName": "U4", "routeColor": "f0d722", "directionId": "1", "headsign": "U Nollendorfplatz (Berlin)", "cancelled": false, "place": {"departure": "{now+55m}", "scheduledDeparture": "{now+55m}"}}
+          - {"routeShortName": "U4", "routeColor": "f0d722", "directionId": "0", "headsign": "S+U Innsbrucker Platz (Berlin)", "cancelled": false, "place": {"departure": "{now+59m}", "scheduledDeparture": "{now+59m}"}}
+          - {"routeShortName": "U4", "routeColor": "f0d722", "directionId": "1", "headsign": "U Nollendorfplatz (Berlin)", "cancelled": false, "place": {"departure": "{now+65m}", "scheduledDeparture": "{now+65m}"}}
+          - {"routeShortName": "U4", "routeColor": "f0d722", "directionId": "0", "headsign": "S+U Innsbrucker Platz (Berlin)", "cancelled": false, "place": {"departure": "{now+69m}", "scheduledDeparture": "{now+69m}"}}
+          - {"routeShortName": "U4", "routeColor": "f0d722", "directionId": "1", "headsign": "U Nollendorfplatz (Berlin)", "cancelled": false, "place": {"departure": "{now+75m}", "scheduledDeparture": "{now+75m}"}}
   # One stop, every line and direction: the longest destinations and the cancelled trip.
   - tile: next
     name: Hermannplatz
@@ -128,6 +146,24 @@ answers:
       - {"routeShortName": "U7", "routeColor": "009bd5", "directionId": "1", "headsign": "S+U Rathaus Spandau (Berlin)", "cancelled": false, "place": {"departure": "{now+23m}", "scheduledDeparture": "{now+23m}"}}
   # The second stop's, asked by the screen: one answer per stop it asks with.
   departures_2:
+    "stop=de-VBB_de:11000:900054106::1":
+      stopTimes:
+        - {"routeShortName": "M43", "routeColor": "00afea", "directionId": "0", "headsign": "Stralau, Tunnelstr.", "cancelled": false, "place": {"departure": "{now+1m}", "scheduledDeparture": "{now+1m}"}}
+        - {"routeShortName": "M43", "routeColor": "00afea", "directionId": "1", "headsign": "U Berliner Str.", "cancelled": false, "place": {"departure": "{now+1m}", "scheduledDeparture": "{now+1m}"}}
+        - {"routeShortName": "M46", "routeColor": "00943e", "directionId": "1", "headsign": "S+U Zoologischer Garten", "cancelled": false, "place": {"departure": "{now+2m}", "scheduledDeparture": "{now+2m}"}}
+        - {"routeShortName": "M46", "routeColor": "00943e", "directionId": "0", "headsign": "U Britz-Süd via S Südkreuz", "cancelled": false, "place": {"departure": "{now+6m}", "scheduledDeparture": "{now+6m}"}}
+        - {"routeShortName": "M43", "routeColor": "00afea", "directionId": "0", "headsign": "Stralau, Tunnelstr.", "cancelled": false, "place": {"departure": "{now+11m}", "scheduledDeparture": "{now+11m}"}}
+        - {"routeShortName": "M43", "routeColor": "00afea", "directionId": "1", "headsign": "U Berliner Str.", "cancelled": false, "place": {"departure": "{now+11m}", "scheduledDeparture": "{now+11m}"}}
+        - {"routeShortName": "M46", "routeColor": "00943e", "directionId": "1", "headsign": "S+U Zoologischer Garten", "cancelled": false, "place": {"departure": "{now+12m}", "scheduledDeparture": "{now+12m}"}}
+        - {"routeShortName": "M46", "routeColor": "00943e", "directionId": "0", "headsign": "U Britz-Süd via S Südkreuz", "cancelled": false, "place": {"departure": "{now+16m}", "scheduledDeparture": "{now+16m}"}}
+        - {"routeShortName": "M43", "routeColor": "00afea", "directionId": "0", "headsign": "Stralau, Tunnelstr.", "cancelled": false, "place": {"departure": "{now+21m}", "scheduledDeparture": "{now+21m}"}}
+        - {"routeShortName": "M43", "routeColor": "00afea", "directionId": "1", "headsign": "U Berliner Str.", "cancelled": false, "place": {"departure": "{now+21m}", "scheduledDeparture": "{now+21m}"}}
+        - {"routeShortName": "M46", "routeColor": "00943e", "directionId": "1", "headsign": "S+U Zoologischer Garten", "cancelled": false, "place": {"departure": "{now+22m}", "scheduledDeparture": "{now+22m}"}}
+        - {"routeShortName": "M46", "routeColor": "00943e", "directionId": "0", "headsign": "U Britz-Süd via S Südkreuz", "cancelled": false, "place": {"departure": "{now+26m}", "scheduledDeparture": "{now+26m}"}}
+        - {"routeShortName": "M43", "routeColor": "00afea", "directionId": "0", "headsign": "Stralau, Tunnelstr.", "cancelled": false, "place": {"departure": "{now+31m}", "scheduledDeparture": "{now+31m}"}}
+        - {"routeShortName": "M43", "routeColor": "00afea", "directionId": "1", "headsign": "U Berliner Str.", "cancelled": false, "place": {"departure": "{now+31m}", "scheduledDeparture": "{now+31m}"}}
+        - {"routeShortName": "M46", "routeColor": "00943e", "directionId": "1", "headsign": "S+U Zoologischer Garten", "cancelled": false, "place": {"departure": "{now+32m}", "scheduledDeparture": "{now+32m}"}}
+        - {"routeShortName": "M46", "routeColor": "00943e", "directionId": "0", "headsign": "U Britz-Süd via S Südkreuz", "cancelled": false, "place": {"departure": "{now+36m}", "scheduledDeparture": "{now+36m}"}}
     "stop=de-VBB_de:11000:900075103::1":
       stopTimes:
         - {"routeShortName": "M29", "routeColor": "2b2c82", "directionId": "0", "headsign": "U Hermannplatz", "cancelled": false, "place": {"departure": "{now+1m}", "scheduledDeparture": "{now+2m}"}}
